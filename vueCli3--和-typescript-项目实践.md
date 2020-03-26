@@ -34,7 +34,7 @@ let r: RegExp = /[a-z]/
 ```
 let body: HTMLElement = document.body
 ```
-### 1.2 任意值
+### 1.3 任意值
 * any 类型的变量，允许被赋值为任意类型
 ```
 let anything: any = 'seven'
@@ -46,13 +46,13 @@ let anything;
 anything = 'seven'
 anything = 7
 ```
-### 1.3 类型推论
+### 1.4 类型推论
 若没有指定类型，ts会推断出一个类型
 ```
 let anything = 'seven' // 推断为string类型
 anything = 7 // 会报错
 ```
-### 1.4 联合类型
+### 1.5 联合类型
 使用 | 分隔每个类型。
 
 当不确定联合类型的变量哪个类型的时：
@@ -74,7 +74,7 @@ function getLength(something: string | number): number {
 }
 ```
 * 联合类型的变量在被赋值时，会根据类型推论推断出一个类型
-### 1.5 type
+### 1.7 type
 * **类型别名**，用来给一个类型起个新名字
 ```
 type Name = string
@@ -87,4 +87,8 @@ function handleEvent(ele: Element, event: EventNames) { // event只能取这三�
     // do something
 }
 ```
+### 1.8 接口
+使用接口（Interfaces）来定义对象的类型，接口一般首字母大写
+
+
 
