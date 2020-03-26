@@ -186,7 +186,91 @@ class Cat extends Animal {
 let a = new Animal('Jack') // 报错
 let c = new Cat('Jack')
 ```
+### 1.13 类与接口
+接口（Interfaces）可以用于对「对象的形状」进行描述。若是不同类之间有一些共有的特性，可以把特性提取成接口，用 **implements** 关键字来实现：
+```
+interface Alarm {
+    alert(): void
+}
+interface Light {
+    lightOn(): void
+}
+class Car implements Alarm, Light {
+    alert() {
+        console.log('Car alert')
+    }
+    lightOn() {
+        console.log('Car light on')
+    }
+}
+```
+* 接口继承接口：继承类型
+```
+interface Alarm {
+    alert(): void
+}
+interface LightableAlarm extends Alarm {
+    lightOn(): void;
+}
+```
+* 接口继承类
+```
+class Point {
+    x: number;
+    y: number;
+    constructor(x: number, y: number) {
+        this.x = x
+        this.y = y
+    }
+}
+interface Point3d extends Point {
+    z: number
+}
+let point3d: Point3d = {x: 1, y: 2, z: 3}
 
+interface PointInstanceType {
+    x: number
+    y: number
+}
+```
+> 类型 PointInstanceType 和类型 Point 是等价的，只是缺少了构造函数、静态属性或静态方法
+### 1.14 泛型
+在定义函数、接口或类的时候，不预先指定具体的类型，而在使用的时候再指定类型的一种特性
+```
+function createArray<T = string>(length: number, value: T): Array<T> {
+    let result: T[] = []
+    for (let i = 0; i < length; i++) {
+        result[i] = value
+    }
+    return result
+}
+createArray<string>(3, 'x')
+```
+* 使用泛型接口定义函数形状
+```
+interface CreateArrayFunc {
+    <T>(length: number, value: T): Array<T>
+}
+let createArray: CreateArrayFunc
+createArray = function<T>(length: number, value: T): Array<T> {
+    let result: T[] = [];
+    for (let i = 0; i < length; i++) {
+        result[i] = value
+    }
+    return result
+}
+createArray <string> (3, 'x'); // ['x', 'x', 'x']
+```
+* 泛型类
+```
+class GenericNumber<T> {
+    zeroValue: T
+    add: (x: T, y: T) => T
+}
+let myGenericNumber = new GenericNumber<number>()
+myGenericNumber.zeroValue = 0
+myGenericNumber.add = function(x, y) { return x + y; }
+```
 
 
 
