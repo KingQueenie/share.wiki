@@ -476,8 +476,7 @@ export default class Test extends Vue {
   private test: { value: string }
 }
 ```
-2）**vue-property-decorator** 
-
+#### vue-property-decorator
 在 vue-class-component 上增强了更多的结合 Vue 特性的装饰器，简化书写，新增了这 7 个装饰器：
 * @Component (完全继承于vue-class-component)
 * @Emit
@@ -515,7 +514,10 @@ export class MyComponent extends Vue {
   }
 }
 ```
-3）**vuex-class**
+#### vuex-class
+vuex-class 是基于 vue-class-component 对 Vuex 提供的装饰器
+
+
 
 
 
