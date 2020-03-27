@@ -271,8 +271,55 @@ let myGenericNumber = new GenericNumber<number>()
 myGenericNumber.zeroValue = 0
 myGenericNumber.add = function(x, y) { return x + y; }
 ```
+## 2. vue-cli3 + typescript
+### 2.1 引入typescript
+**安装插件**
+```
+// 安装vue的官方插件
+npm i vue-class-component vue-property-decorator --save
 
+// 安装ts相关插件
+npm i ts-loader typescript tslint tslint-loader tslint-config-standard --save-dev
+```
+**插件介绍**
+* vue-class-component 扁平化
+```
+<template>
+  <div></div>
+</template>
 
+<script>
+import Vue from 'vue'
+import Component from 'vue-class-component'
+@Component({
+  props: {
+    propMessage: String
+  }
+})
+export default class App extends Vue {
+  // initial data
+  msg = 123
+
+  // use prop values for initial data
+  helloMsg = 'Hello, ' + this.propMessage
+
+  // lifecycle hook
+  mounted () {
+    this.greet()
+  }
+
+  // computed
+  get computedMsg () {
+    return 'computed ' + this.msg
+  }
+
+  // method
+  greet () {
+    alert('greeting: ' + this.msg)
+  }
+}
+</script>
+```
 
 
 
