@@ -272,22 +272,150 @@ myGenericNumber.zeroValue = 0
 myGenericNumber.add = function(x, y) { return x + y; }
 ```
 ## 2. vue-cli3 + typescript
-### 2.1 引入typescript
-**安装插件**
+### 2.1 安装ts插件
+* ts-loader 让webpack识别 .ts .tsx文件
+* tslint-loader 和 tslint-config-standard，代码约束
 ```
-// 安装vue的官方插件
-npm i vue-class-component vue-property-decorator --save
-
-// 安装ts相关插件
 npm i ts-loader typescript tslint tslint-loader tslint-config-standard --save-dev
 ```
-**插件介绍**
-* vue-class-component 扁平化
+### 2.2 webpack配置
+找到./vue.config.js，配置如下：
+```
+configureWebpack: config => {
+   // 更改入口文件
+   config.entry.app = './src/main.ts'
+
+   // 加上.ts 后缀（引入.ts的时候不写后缀）
+   config.resolve.extensions.push('.ts')
+
+   //  添加webpack对.ts的解析
+   config.module.rules.push({
+	test: /\.ts$/,
+	exclude: /node_modules/,
+	enforce: 'pre',
+	loader: 'tslint-loader'
+   })
+   config.module.rules.push({
+	test: /\.tsx?$/,
+	loader: 'ts-loader',
+	exclude: /node_modules/,
+	options: {
+		appendTsSuffixTo: [/\.vue$/],
+	}
+   })
+}
+```
+### 2.3 添加 tsconfig.json
+```
+{
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules"
+  ],
+  "compilerOptions": {
+    // 用来指定允许从没有默认导出的模块中默认导入，即允许import React from 'react'而不用只能import * as React from 'react'
+    "allowSyntheticDefaultImports": true,
+    // 用于指定是否启用装饰器特性
+    "experimentalDecorators": true,
+    // 允许编译javascript文件
+    "allowJs": true,
+    "module": "esnext",
+    "target": "es5",
+    // 如何处理模块
+    "moduleResolution": "node",
+    // 将每个文件作为单独的模块
+    "isolatedModules": true,
+    "lib": [
+      "dom",
+      "es5",
+      "es2015.promise"
+    ],
+    // 是否包含可以用于 debug 的 sourceMap
+    "sourceMap": true,
+    "pretty": true,
+    // 基准目录
+    "baseUrl": "./",
+    // 指定特殊模块的路径
+    "paths": {
+      "*": ["src/types/*"]
+    }
+  }
+}
+```
+### 2.4 添加 tslint.json
+* 遇到的问题1：
+> 若是只使用 eslint，eslint 不能识别 ts 的部分语法，会报 ‘[ESLint] Parsing error:[ESLint] Parsing error: xxx’ 的错误，找到 ./vue.config.js，将 lintOnSave 设为 false，关闭 eslint
+* 遇到的问题2：
+> 若是只使用tslint，tslint 不能全面 vue 的语法，会报一些 ‘Module Warning’。比如若是在 vue 的标签里使用 v-if，会提示'Assignments in conditional expressions are forbidden'；在vue 中定义 <style> 样式，会提示 ‘unexpected label on statement’。目前没有找到如何让tslint全面支持vue的方案？？？（设置 tslint 对 *.vue 后缀的文件不做检查，会不会好一点）
+
+tslint.json 配置如下：
+```
+{
+  "defaultSeverity": "warning",
+  "extends": [
+    "tslint:recommended"
+  ],
+  "linterOptions": {
+    "exclude": [
+      "node_modules/**"
+    ]
+  },
+  "rules": {
+    "quotemark": false,
+    "indent": [
+      true
+    ],
+    "interface-name": [
+      false
+    ],
+    "arrow-parens": false,
+    // Pending fix for shorthand property names.
+    "object-literal-sort-keys": false,
+    "quotemark": false, // 字符串文字需要单引号或双引号
+    "no-unused-expression": false, // 禁止无用的表达式
+    "no-angle-bracket-type-assertion": false, // 无<>类型断言
+    "max-classes-per-file": false, // 一个脚本最多几个申明类
+    "no-console": false // 不能使用console
+  },
+  "rulesDirectory": []
+}
+```
+### 2.4 修改main.js
+把项目主文件 main.js 修改成 main.ts ，里面的写法基本不变，但是有一点需要注意： 引入Vue文件的时候，需要加上 .vue 后缀，因为 TypeScript 默认只识别 *.ts 文件，不识别 *.vue 文件。
+```
+import App from './App.vue'
+```
+### 2.5 让 ts 识别 .vue
+由于 TypeScript 默认并不支持 *.vue 后缀的文件，在 vue 项目中引入的时候需要创建一个 vue-shim.d.ts 文件，例如 src/types/vue-shim.d.ts
+```
+declare module "*.vue" {
+  import Vue from "vue";
+  export default Vue;
+}
+```
+### 2.6 开发vue项目
+#### 安装vue相关插件
+```
+npm i vue-class-component vue-property-decorator vuex-class --save
+```
+#### vue-class-component
+
+让 TypeScript 正确推断 Vue 组件选项中的类型，有两种方案，一种是Vue.extend，一种是使用vue-class-component
+
+Vue.extend，使用基础 Vue 构造器，创建一个“子类”，其用法如下：
+```
+import Vue from 'vue'
+export default Vue.extend({
+   ...
+})
+```
+vue-class-component的用法：
 ```
 <template>
   <div></div>
 </template>
-
 <script>
 import Vue from 'vue'
 import Component from 'vue-class-component'
@@ -320,14 +448,74 @@ export default class App extends Vue {
 }
 </script>
 ```
+使用 Vue.extend() 或vue-class-component添加类型注释时，需要给 type 断言：
+```
+import Vue from 'vue'
+interface User {
+  name: string,
+  age: number
+}
+export default Vue.extend({
+  props: {
+    testProps: {
+      type: Object as () => User
+    }
+  }
+})
+```
+若是使用 vue-propperty-decorator，给 prop 添加类型推荐时，就会变得简单：
+```
+import { Component, Vue, Prop } from 'vue-property-decorator'
+interface User {
+  name: string,
+  age: number
+}
+@Component
+export default class Test extends Vue {
+  @Prop({ type: User })
+  private test: { value: string }
+}
+```
+2）**vue-property-decorator** 
 
+在 vue-class-component 上增强了更多的结合 Vue 特性的装饰器，简化书写，新增了这 7 个装饰器：
+* @Component (完全继承于vue-class-component)
+* @Emit
+* @Inject
+* @Provice
+* @Prop
+* @Watch
+* @Model
+```
+import { Component, Emit, Inject, Model, Prop, Provide, Vue, Watch } from 'vue-property-decorator'
 
+@Component
+export class MyComponent extends Vue {
+  @Prop({ default: 'default value' })
+  propA: string
 
+  @Prop([String, Boolean])
+  propB: string | boolean
+ 
+  count = 0
 
+  @Watch('child')
+  onChildChanged(val: string, oldVal: string) { }
 
-
-
-
+  @Emit('reset')
+  emitTodo(n: number){
+    this.count += n
+  }
+  // 等同于
+  methods: {
+    emitTodo(n) {
+      this.count += n
+      this.$emit('emitTodo', n)
+    },
+  }
+}
+```
+3）**vuex-class**
 
 
 
