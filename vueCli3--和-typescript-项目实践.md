@@ -515,11 +515,161 @@ export class MyComponent extends Vue {
 }
 ```
 #### vuex-class
-vuex-class 是基于 vue-class-component 对 Vuex 提供的装饰器
+vuex-class 是基于 vue-class-component 对 Vuex 提供的装饰器。   
+目录结构：
+```
+store  
+├── modules                  
+│   ├── home.ts    
+│   └── xxx.ts  
+├── index.ts  
+└── type.ts   
+``` 
+index.ts
+```
+import Vue from 'vue'
+import Vuex from 'vuex'
+Vue.use(Vuex)
+// 自动引入 modules 文件夹下的js文件，以文件名字作为对象的key
+const modulesContext = require.context('./modules', false, /.*\.ts/)
+const modules = modulesContext.keys().reduce((prev, cur) => {
+  const key = cur.match(/(\w+)\.ts/)[1]
+  prev[key] = modulesContext(cur).default
+  return prev
+}, {})
 
+export default new Vuex.Store({
+  modules
+})
+```
+_注：会报“Property 'context' does not exist on type 'NodeRequire'.”的错误，这里需要安装webpack类型声明：
+```
+npm i @types/webpack-env --save-dev
+```
+home.ts 
+```
+import TYPES from '../types'
+import {
+  QueryParam,
+  ResponseData
+} from '@/types/index.d'
+import * as Api from '@/utils/api.ts'
 
+interface State {
+  skuInfo: any,
+  [propName: string]: any
+}
 
+const initState: State = {
+  skuInfo: {}
+}
+export default {
+  namespaced: true,
+  state: initState,
+  mutations: {
+    [TYPES.SET_SKU_INFO] (state, skuInfo) {
+      state.skuInfo = skuInfo
+    }
+  },
+  actions: {
+    getSkuInfo ({ dispatch, commit, getters, rootGetters }, { skuId }) {
+      return new Promise((resolve, reject) => {
+        Api.requestData({
+          functionId: 'getSkuInfo',
+          bodyParams: {
+            skuId
+          }
+        }).then((resData: ResponseData) => {
+          const { code, data } = resData
+          if (code === '1' && data) {
+            commit(TYPES.SET_SKU_INFO, data)
+            resolve(data)
+          } else {
+            reject(resData)
+          }
+        }).catch(err => {
+          console.log(err, 'getSkuInfo err!')
+          reject(err)
+        })
+      })
+    }
+  }
+}
+```
+在组件中使用 ‘home’ 模块中定义的 'skuInfo' State和 ‘getSkuInfo’ Action
+第一种方式：  
+```
+import Vue from 'vue'
+import Component from 'vue-class-component'
+import { State, Action, namespace } from 'vuex-class'
+const homeModule = namespace('home')
 
+@Component
+export class Home extends Vue {
+  @homeModule.State('skuInfo') skuInfo
+  @homeModule.Action('getSkuInfo') getSkuInfo: ({ skuId }) => Promise<any>
+  created () {
+    this.getSkuInfo({ skuId: 64967590189 })
+  }
+}
+```
+第二种方式：
+```
+import Vue from 'vue'
+import Component from 'vue-class-component'
+import { State, Action } from 'vuex-class'
 
-
-
+@Component
+export class Home extends Vue {
+  @State('skuInfo', { namespace: 'home' }) skuInfo: any
+  @Action('getSkuInfo', { namespace: 'home' }) getSkuInfo: ({ skuId }) => Promise<any>
+  created () {
+    this.getSkuInfo({ skuId: 64967590189 })
+  }
+}
+```
+### 2.7 书写声明文件
+若是引用的第三方库已经定义好了类型声明文件，直接npm安装即可，例如webpack：
+```
+npm i @types/webpack-env --save-dev
+```
+若第三方库没有提供声明文件时，需要自己书写声明文件。有两种写法，一种是全局类型声明，另一种则是模块导出声明。以为第三方工具类库@yolkpie/utils定义类型声明文件为例：  
+**全局类型声明**
+创建一个 global.d.ts 文件，用来存放全局类型声明，例如 src/types/global.d.ts
+```
+// 只需要对引用到的方法进行类型声明
+declare module '@yolkpie/utils' {
+  export function isSupportWebp(): boolean
+  export function rem(): void
+  export function formatDate(date: Date|string|number, format?: string): string
+}
+declare module 'vue-awesome-swiper' {
+  export const swiper: any
+  export const swiperSlide: any
+}
+declare module 'vue-lazyload'
+```
+**模块导出声明**  
+创建一个 types 目录，专门用来管理自己写的声明文件，将 @yolkpie/utils 的声明文件放到 types/@yolkpie/utils/index.d.ts 中。这种方式需要配置下 tsconfig.json 中的 paths 和 baseUrl 字段。
+目录结构：
+```
+src  
+└── types                  
+    └── @yolkpie    
+        ├── utils 
+        │   └── index.d.ts
+        ├── global.d.ts 
+        └── vue-shim.d.ts   
+``` 
+tsconfig.json 内容：
+```
+{
+    "compilerOptions": {
+        "baseUrl": "./",
+        "paths": {
+            "*": ["src/types/*"]
+        }
+    }
+}
+```
+这样配置之后，通过 import 导入 @yolkpie/utils  的时候，也会去 types 目录下寻找对应的模块的声明文件了。
