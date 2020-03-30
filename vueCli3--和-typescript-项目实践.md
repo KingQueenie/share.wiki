@@ -646,7 +646,16 @@ export default Vue.extend({
 ```
 npm i @types/webpack-env --save-dev
 ```
-若第三方库没有提供声明文件时，需要自己书写声明文件。有两种写法，一种是全局类型声明，另一种则是模块导出声明。以为第三方工具类库@yolkpie/utils定义类型声明文件为例：  
+尝试使用npm install @type/xxx 命令来安装声明文件，若是安装失败，则第三方库没有提供声明文件时，需要自己书写声明文件。
+#### 全局库
+即通过 <script> 标签引入第三方库，能在全局命名空间下访问的（例如：不需要使用任何形式的import）。
+假设通过script标签引入jQuery，类型声明如下：
+创建一个 global.d.ts 文件，用来存放全局类型声明，例如 src/types/global.d.ts
+```
+declare var jQuery: (selector: string) => any
+```
+#### 模块化库
+有两种写法，一种是全局类型声明，另一种则是模块导出声明。以为第三方工具类库@yolkpie/utils定义类型声明文件为例：  
 **全局类型声明**
 创建一个 global.d.ts 文件，用来存放全局类型声明，例如 src/types/global.d.ts
 ```
