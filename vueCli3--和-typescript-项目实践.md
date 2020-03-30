@@ -628,6 +628,19 @@ export class Home extends Vue {
   }
 }
 ```
+上面的代码相当于：
+```
+import Vue from 'vue'
+import { mapState, mapActions } from 'vuex'
+export default Vue.extend({
+   computed: {
+     ...mapState('home', ['skuInfo'])
+   },
+   methods: {
+     ...mapActions('home', ['getSkuInfo'])
+   }
+})
+```
 ### 2.7 书写声明文件
 若是引用的第三方库已经定义好了类型声明文件，直接npm安装即可，例如webpack：
 ```
