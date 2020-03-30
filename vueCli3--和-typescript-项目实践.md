@@ -656,7 +656,7 @@ declare var jQuery: (selector: string) => any
 ```
 #### 模块化库
 有两种写法，一种是全局类型声明，另一种则是模块导出声明。以为第三方工具类库@yolkpie/utils定义类型声明文件为例：  
-**全局类型声明**
+**全局类型声明**  
 创建一个 global.d.ts 文件，用来存放全局类型声明，例如 src/types/global.d.ts
 ```
 // 只需要对引用到的方法进行类型声明
