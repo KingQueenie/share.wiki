@@ -274,9 +274,10 @@ myGenericNumber.add = function(x, y) { return x + y; }
 ## 2. vue-cli3 + typescript
 ### 2.1 安装ts插件
 * ts-loader 让webpack识别 .ts .tsx文件
-* tslint-loader 和 tslint-config-standard，代码约束
+* @typescript-eslint/parser ts文件解析器（不安装的话，eslint无法解析ts语法，会报Parsing error错误）
+* @typescript-eslint/eslint-plugin 版本号需要与@typescript-eslint/parser的版本一致，解析器相关的配置选项
 ```
-npm i ts-loader typescript tslint tslint-loader tslint-config-standard --save-dev
+npm i ts-loader typescript @typescript-eslint/parser @typescript-eslint/eslint-plugin --save-dev
 ```
 ### 2.2 webpack配置
 找到./vue.config.js，配置如下：
@@ -344,44 +345,46 @@ configureWebpack: config => {
   }
 }
 ```
-### 2.4 添加 tslint.json
-* 遇到的问题1：
-> 若是只使用 eslint，eslint 不能识别 ts 的部分语法，会报 ‘[ESLint] Parsing error:[ESLint] Parsing error: xxx’ 的错误，找到 ./vue.config.js，将 lintOnSave 设为 false，关闭 eslint
-* 遇到的问题2：
-> 若是只使用tslint，tslint 不能全面 vue 的语法，会报一些 ‘Module Warning’。比如若是在 vue 的标签里使用 v-if，会提示'Assignments in conditional expressions are forbidden'；在vue 中定义 <style> 样式，会提示 ‘unexpected label on statement’。目前没有找到如何让tslint全面支持vue的方案？？？（设置 tslint 对 *.vue 后缀的文件不做检查，会不会好一点）
-
-tslint.json 配置如下：
+### 2.4 修改.eslintrc.js配置
 ```
-{
-  "defaultSeverity": "warning",
-  "extends": [
-    "tslint:recommended"
+module.exports = {
+  root: true,
+  env: {
+    node: true,
+    'browser': true,
+    'commonjs': true,
+    'es6': true,
+  },
+  parser: 'vue-eslint-parser',
+  extends: [
+    'plugin:vue/essential',
+    '@vue/standard',
+    // 新增配置项
+    "plugin:@typescript-eslint/recommended"
   ],
-  "linterOptions": {
-    "exclude": [
-      "node_modules/**"
-    ]
+  // 新增配置项
+  plugins: ['@typescript-eslint'],
+  parserOptions: {
+    // 新增配置项
+    parser: '@typescript-eslint/parser',
+    ecmaFeatures: {
+      'legacyDecorators': true
+    }
   },
-  "rules": {
-    "quotemark": false,
-    "indent": [
-      true
-    ],
-    "interface-name": [
-      false
-    ],
-    "arrow-parens": false,
-    // Pending fix for shorthand property names.
-    "object-literal-sort-keys": false,
-    "quotemark": false, // 字符串文字需要单引号或双引号
-    "no-unused-expression": false, // 禁止无用的表达式
-    "no-angle-bracket-type-assertion": false, // 无<>类型断言
-    "max-classes-per-file": false, // 一个脚本最多几个申明类
-    "no-console": false // 不能使用console
-  },
-  "rulesDirectory": []
+  rules: {
+    'semi': ['error', 'never'],
+    'no-extra-semi': 2,
+		"space-before-function-paren": 0,
+    'no-console': process.env.NODE_ENV === 'production' ? 'error' : 'off',
+    'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'off',
+    '@typescript-eslint/no-unused-vars': [0, { args: 'none' }], // 不限制定义的类型是否使用
+    '@typescript-eslint/explicit-function-return-type': 0, // 不限制定义返回函数的类型
+    '@typescript-eslint/no-empty-function': 0, // 不限制是空函数
+    '@typescript-eslint/no-explicit-any': 0, // 不限制设置any类型
+  }
 }
 ```
+
 ### 2.4 修改main.js
 把项目主文件 main.js 修改成 main.ts ，里面的写法基本不变，但是有一点需要注意： 引入Vue文件的时候，需要加上 .vue 后缀，因为 TypeScript 默认只识别 *.ts 文件，不识别 *.vue 文件。
 ```
