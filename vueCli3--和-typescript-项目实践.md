@@ -64,8 +64,8 @@ anything = 7 // 会报错
 * 只能访问该变量类型里共有的属性或方法：
 ```
 function getLength(something: string | number): number {
-    return something.length
-    // something.toString() // 报错
+    return something.length   // 报错
+    return something.toString().length
 }
 ```
 * 可以使用**类型断言**来手动指定一个值的类型，通过 <类型>值 或 值 as 类型
