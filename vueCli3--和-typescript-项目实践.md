@@ -46,16 +46,16 @@ anything = 7
 let anything;
 anything = 'seven'
 anything = 7
-
-// 报错
-let anything = 'seven'
-anything = 7
 ```
 ### 1.4 类型推论
 若没有指定类型，ts会推断出一个类型
 ```
 let anything = 'seven' // 推断为string类型
 anything = 7 // 会报错
+// 等价于
+let anything: string = 'seven' // 推断为string类型
+anything = 7 // 会报错
+
 ```
 ### 1.5 联合类型
 使用 | 分隔每个类型。
