@@ -78,7 +78,16 @@ function getLength(something: string | number): number {
     }
 }
 ```
+_注：类型断言不是类型转换，断言成一个联合类型中不存在的类型是不允许的，比如<boolean>something会报错。
 * 联合类型的变量在被赋值时，会根据类型推论推断出一个类型
+```
+let myFavoriteNumber: string | number;
+myFavoriteNumber = 'seven';
+console.log(myFavoriteNumber.length); // 5
+myFavoriteNumber = 7;
+console.log(myFavoriteNumber.length); // 编译时报错
+// index.ts(5,30): error TS2339: Property 'length' does not exist on type 'number'.
+```
 ### 1.7 type
 * **类型别名**，用来给一个类型起个新名字
 ```
