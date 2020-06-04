@@ -42,8 +42,13 @@ anything = 7
 ```
 * 变量如果在声明的时候，未指定其类型，没有赋值，会被推断成 any 类型，不做类型检查
 ```
+// 被推断成 any 类型，不做类型检查
 let anything;
 anything = 'seven'
+anything = 7
+
+// 报错
+let anything = 'seven'
 anything = 7
 ```
 ### 1.4 类型推论
