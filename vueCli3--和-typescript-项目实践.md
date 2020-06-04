@@ -91,8 +91,8 @@ console.log(myFavoriteNumber.length); // 编译时报错
 ### 1.7 type
 * **类型别名**，用来给一个类型起个新名字
 ```
-type Name = string
-let name: Name = 'king'
+type Something = string | number
+let something: Something = 'king'
 ```
 * **字符串字面量类型**，用来约束取值只能是某几个字符串中的一个
 ```
@@ -119,7 +119,7 @@ interface Person {
     name: string;
     age?: number;
     readonly id: number;
-    [propName: string]: any;
+    [propName: string]: any; // [propName: string] 定义了任意属性取 string 类型的值
 }
 ```
 > 一旦定义了任意属性，那么确定属性和可选属性的类型都必须是它的类型的子集。例如，若定义[propName: string]: string，则确定属性和可选属性都必须是string类型
