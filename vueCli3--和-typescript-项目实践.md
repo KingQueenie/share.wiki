@@ -123,7 +123,8 @@ interface Person {
 }
 ```
 > 一旦定义了任意属性，那么确定属性和可选属性的类型都必须是它的类型的子集。例如，若定义[propName: string]: string，则确定属性和可选属性都必须是string类型
- 
+
+### 1.9 数组类型
 * 类型+方括号
 ```
 let fibonacci: number[] = [1, 2, 3]
@@ -139,6 +140,7 @@ interface NumberArray {
 }
 let fibonacci: NumberArray = [1, 2, 3]
 ```
+_注: 类数组，比如 arguments，其不是数组类型，不能用普通的数组的方式来描述，而应该用接口；类数组都有自己的接口定义，如 IArguments, NodeList, HTMLCollection 等
 ### 1.10 元组
 数组合并了相同类型的对象，而元组合并了不同类型的对象
 ```
@@ -163,11 +165,19 @@ function sum(x: number, y?: number): number {
 ```
 * 函数表达式
 ```
-const mySum: (x: number, y: number) => number = (x: number, y: number): number => {
-    return x + y
+const mySum = function (x: number, y: number): number {
+    return x + y;
 }
 ```
-> 第一个 => 用来表示函数的定义，左边是输入类型，需要用括号括起来，右边是输出类型；第二个=>是箭头函数
+上面的代码虽然可以编译通过，但其并没有对左边的mySum进行了类型定义，只是通过赋值操作进行类型推论而推断出来的。正确的写法如下：
+```
+const mySum: (x: number, y: number) => number 
+   = 
+  (x: number, y: number) => {
+    return x + y
+  }
+```
+> 第一个 => 用来表示函数的定义，左边是输入类型(需要用括号括起来)，右边是输出类型；第二个=>是箭头函数
 * 用接口或type定义函数的形状
 ```
 // 1. 接口
