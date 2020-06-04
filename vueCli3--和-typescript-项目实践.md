@@ -52,10 +52,10 @@ anything = 7
 ```
 let anything = 'seven' // 推断为string类型
 anything = 7 // 会报错
+
 // 等价于
 let anything: string = 'seven' // 推断为string类型
 anything = 7 // 会报错
-
 ```
 ### 1.5 联合类型
 使用 | 分隔每个类型。
