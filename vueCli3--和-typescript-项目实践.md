@@ -196,7 +196,7 @@ TypeScript 有三种访问修饰符：
 * private 修饰的属性或方法是私有的，外部和子类都不能访问；当构造函数修饰为 private 时，该类不允许被继承或者实例化；
 * protected 修饰的属性或方法是受保护的，在子类中允许被访问；当构造函数修饰为 protected 时，该类只允许被继承，不允许被实例化
 ```
- class Animal {
+    class Animal {
       protected name: string
       private age: number
       protected constructor (name, age) {
