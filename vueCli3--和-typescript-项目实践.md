@@ -444,16 +444,20 @@ npm i vue-class-component vue-property-decorator vuex-class --save
 ```
 #### vue-class-component
 
-让 TypeScript 正确推断 Vue 组件选项中的类型，有两种方案，一种是Vue.extend，一种是使用vue-class-component
+让 TypeScript 正确推断 Vue 组件选项中的类型，有两种方案，一种是Vue.extend（vue api上的用法），一种是使用vue-class-component
 
-Vue.extend，使用基础 Vue 构造器，创建一个“子类”，其用法如下：
+1）Vue.extend，使用基础 Vue 构造器，创建一个“子类”，其用法如下：
 ```
 import Vue from 'vue'
 export default Vue.extend({
-   ...
+   ... // 类型推断已启用
 })
+export default {
+   // 这里不会有类型推断，
+   // 因为 TypeScript 不能确认这是 Vue 组件的选项
+}
 ```
-vue-class-component的用法：
+2）vue-class-component的用法：
 ```
 <template>
   <div></div>
