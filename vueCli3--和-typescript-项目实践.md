@@ -196,19 +196,28 @@ TypeScript 有三种访问修饰符：
 * private 修饰的属性或方法是私有的，外部和子类都不能访问；当构造函数修饰为 private 时，该类不允许被继承或者实例化；
 * protected 修饰的属性或方法是受保护的，在子类中允许被访问；当构造函数修饰为 protected 时，该类只允许被继承，不允许被实例化
 ```
-class Animal {
-  public name
-  protected constructor (name) {
-    this.name = name
-  }
-}
-class Cat extends Animal {
-  constructor (name) {
-    super(name)
-  }
-}
-let a = new Animal('Jack') // 报错
-let c = new Cat('Jack')
+ class Animal {
+      protected name: string
+      private age: number
+      protected constructor (name, age) {
+        this.name = name
+        this.age = age
+      }
+    }
+    class Cat extends Animal {
+      private food: string
+      constructor (name, age, food) {
+        super(name, age)
+        this.food = food
+      }
+      public sayHi() {
+        console.log(`Meow, My name is ${this.name}`)
+        // console.log(`Meow, My age is ${this.age}`) // 报错
+      }
+    }
+    const animal = new Animal('Jack', 2) // 报错
+    const cat = new Cat('Jack', 2, 'fish')
+    console.log(cat.sayHi())
 ```
 ### 1.13 类与接口
 接口（Interfaces）可以用于对「对象的形状」进行描述。若是不同类之间有一些共有的特性，可以把特性提取成接口，用 **implements** 关键字来实现：
