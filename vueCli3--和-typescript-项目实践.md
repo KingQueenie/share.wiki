@@ -265,8 +265,14 @@ interface PointInstanceType {
     x: number
     y: number
 }
+function printPoint(p: Point) {
+    console.log(p.x, p.y);
+}
+function printPoint(p: Point) {
+    console.log(p.x, p.y);
+}
 ```
-> 类型 PointInstanceType 和类型 Point 是等价的，只是缺少了构造函数、静态属性或静态方法
+> Point 当做一个类来用（使用 new Point 创建它的实例），也可以将 Point 当做一个类型来用。类型 PointInstanceType 和类型 Point 是等价的，只是缺少了构造函数、静态属性或静态方法
 ### 1.14 泛型
 在定义函数、接口或类的时候，不预先指定具体的类型，而在使用的时候再指定类型的一种特性
 ```
