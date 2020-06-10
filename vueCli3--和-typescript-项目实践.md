@@ -494,7 +494,22 @@ export default class App extends Vue {
 }
 </script>
 ```
-使用 Vue.extend() 或vue-class-component添加类型注释时，需要给 type 断言：
+**Prop**
+
+当从父组件传递数据到子组件时，通过 Prop 来实现；为了确保 Prop 的类型安全，我们会给 Prop 添加指定类型验证，之前的做法：
+```
+export default {
+  props: {
+    testProps: {
+      type: Object,
+      required: true,
+      default: () => ({ message: 'test' })
+    }
+  }
+}
+```
+上述定义了一个 testProps，它的类型是 Object。只定义Object，并不能获取更多的信息，在 TypeScript 看来，这将会是一个 any 类型。可以通过 TypeScript 添加更多的类型说明：
+* 若是使用 Vue.extend() 或vue-class-component，给Prop添加类型注释时，需要以函数返回值的形式给 type 断言：
 ```
 import Vue from 'vue'
 interface User {
@@ -509,7 +524,7 @@ export default Vue.extend({
   }
 })
 ```
-若是使用 vue-propperty-decorator，给 prop 添加类型推荐时，就会变得简单：
+* 若是使用 vue-propperty-decorator，给 prop 添加类型推荐时，就会变得简单：
 ```
 import { Component, Vue, Prop } from 'vue-property-decorator'
 interface User {
@@ -551,12 +566,22 @@ export class MyComponent extends Vue {
   emitTodo(n: number){
     this.count += n
   }
-  // 等同于
+  // 上面的代码等同于
   methods: {
     emitTodo(n) {
       this.count += n
       this.$emit('emitTodo', n)
     },
+  }
+  
+  @Model('textInput', { type: String }) value
+  // 上面的代码等同于
+  model: {
+    prop: 'value',
+    event: 'textInput'
+  },
+  props: {
+    value: String
   }
 }
 ```
