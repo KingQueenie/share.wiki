@@ -668,7 +668,7 @@ export default {
 }
 ```
 在组件中使用 ‘home’ 模块中定义的 'skuInfo' State和 ‘getSkuInfo’ Action
-第一种方式：  
+* 第一种方式：  
 ```
 import Vue from 'vue'
 import Component from 'vue-class-component'
@@ -684,7 +684,7 @@ export class Home extends Vue {
   }
 }
 ```
-第二种方式：
+* 第二种方式：
 ```
 import Vue from 'vue'
 import Component from 'vue-class-component'
