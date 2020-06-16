@@ -713,7 +713,7 @@ export default Vue.extend({
 })
 ```
 ### 2.7 书写声明文件
-* **为本项目定义类型文件(可以重复引用)：**
+#### 2.7.1 为本项目定义类型文件(可以重复引用)
 ```
 // 1. 全局类型声明，无需import
 // 1.1
@@ -747,22 +747,27 @@ export interface ResponseData {
 }
 
 ```
-* **为第三方库定义类型声明文件：**
+#### 2.7.2 为第三方库定义类型声明文件
+
 若是引用的第三方库已经定义好了类型声明文件，直接npm安装即可，例如webpack：
 ```
 npm i @types/webpack-env --save-dev
 ```
 尝试使用npm install @type/xxx 命令来安装声明文件，若是安装失败，则第三方库没有提供声明文件时，需要自己书写声明文件。
-#### 全局库
+
+**全局库**
+
 即通过 <script> 标签引入第三方库，能在全局命名空间下访问的（例如：不需要使用任何形式的import）。
 假设通过script标签引入jQuery，类型声明如下：
 创建一个 global.d.ts 文件，用来存放全局类型声明，例如 src/types/global.d.ts
 ```
 declare var jQuery: (selector: string) => any
 ```
-#### 模块化库
+**模块化库**
+
 有两种写法，一种是全局类型声明，另一种则是模块导出声明。以为第三方工具类库@yolkpie/utils定义类型声明文件为例：  
-**全局类型声明**  
+* **全局类型声明**  
+
 创建一个 global.d.ts 文件，用来存放全局类型声明，例如 src/types/global.d.ts
 ```
 // 只需要对引用到的方法进行类型声明
@@ -776,7 +781,8 @@ declare module 'vue-awesome-swiper' {
   export const swiperSlide: any
 }
 ```
-**模块导出声明**  
+* **模块导出声明**  
+
 创建一个 types 目录，专门用来管理自己写的声明文件，将 @yolkpie/utils 的声明文件放到 types/@yolkpie/utils/index.d.ts 中。这种方式需要配置下 tsconfig.json 中的 paths 和 baseUrl 字段。
 目录结构：
 ```
