@@ -766,3 +766,9 @@ tsconfig.json 内容：
 }
 ```
 这样配置之后，通过 import 导入 @yolkpie/utils  的时候，也会去 types 目录下寻找对应的模块的声明文件了。
+例如：src/types/@yolkpie/utils/index.d.ts
+```
+export function isSupportWebp(): boolean
+export function rem(): void
+export function formatDate(date: Date|string|number, format?: string): string
+```
