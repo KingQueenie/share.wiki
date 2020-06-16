@@ -713,6 +713,41 @@ export default Vue.extend({
 })
 ```
 ### 2.7 书写声明文件
+* **为本项目定义类型文件(可以重复引用)：**
+```
+// 1. 全局类型声明，无需import
+// 1.1
+declare type QueryParam = string | string[]
+
+declare interface ResponseData {
+  code: number | string;
+  data?: any;
+  msg?: string;
+}
+
+// 1.2 定义一个命名空间，声明这个拥有多个子属性的全局变量
+// 用法：homeData.QueryParam 或 homeData.ResponseData
+declare namespace homeData {
+  type QueryParam = string | string[]
+
+  interface ResponseData {
+    code: number | string;
+    data?: any;
+    msg?: string;
+  }
+}
+
+// 2.1 模块类型声明，需import引入类型文件
+export type QueryParam = string | string[]
+
+export interface ResponseData {
+  code: number | string;
+  data?: any;
+  msg?: string;
+}
+
+```
+* **为第三方库定义类型声明文件：**
 若是引用的第三方库已经定义好了类型声明文件，直接npm安装即可，例如webpack：
 ```
 npm i @types/webpack-env --save-dev
@@ -740,7 +775,6 @@ declare module 'vue-awesome-swiper' {
   export const swiper: any
   export const swiperSlide: any
 }
-declare module 'vue-lazyload'
 ```
 **模块导出声明**  
 创建一个 types 目录，专门用来管理自己写的声明文件，将 @yolkpie/utils 的声明文件放到 types/@yolkpie/utils/index.d.ts 中。这种方式需要配置下 tsconfig.json 中的 paths 和 baseUrl 字段。
@@ -768,7 +802,21 @@ tsconfig.json 内容：
 这样配置之后，通过 import 导入 @yolkpie/utils  的时候，也会去 types 目录下寻找对应的模块的声明文件了。
 例如：src/types/@yolkpie/utils/index.d.ts
 ```
+// 1.直接export
 export function isSupportWebp(): boolean
 export function rem(): void
 export function formatDate(date: Date|string|number, format?: string): string
+
+// 2.export和declare混合
+declare function isSupportWebp(): boolean
+declare function rem(): void
+declare function formatDate(date: Date|string|number, format?: string): string
+declare namespace jQuery {
+  function ajax(url: string, settings?: any): void;
+}
+export {
+  rem,
+  isSupportWebp,
+  formatDate
+}
 ```
