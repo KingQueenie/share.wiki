@@ -583,6 +583,20 @@ export class MyComponent extends Vue {
   props: {
     value: String
   }
+  
+  // 在上一层级父组件里声明的provide，下一层级子组件无论多少级都可以通过inject来访问到provide的数据
+  // 父组件
+  @Provide()
+  name = 'foo'
+  // 子组件
+  @Inject('name')
+  // 上面的代码等同于
+  // 父组件
+  provide: {
+     name: 'foo'
+  }
+  // 子组件
+  inject: [name]
 }
 ```
 #### vuex-class
